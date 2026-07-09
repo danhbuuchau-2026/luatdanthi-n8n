@@ -1,0 +1,2220 @@
+{
+  "name": "Luật Danh Thị — MASTER v3: Topic Score + Viral Check + AI Learning",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## MASTER v3\n**Nâng cấp so với v2:**\n④ Topic Score (0-100)\n⑤ Viral Score + Auto-Rewrite\n⑥ AI Learning từ FB Insights\n\n**Sheets cần có:**\n- `Content` — bài viết\n- `Topics` — chống trùng + score\n- `Facebook_Insights` — dữ liệu thực\n\n**Topics columns:**\nservice|topic_keyword|topic_title|content_type|topic_score|created_at|post_id\n\n**FB Insights columns:**\npost_id|service|topic_keyword|topic_score|viral_score|likes|comments|shares|reach|performance_score|created_at",
+        "height": 320,
+        "width": 380,
+        "color": 6
+      },
+      "id": "a6c62579-485f-4bbf-b50a-1fe99473f0e7",
+      "name": "Ghi Chu V3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "b32b6eba-59b7-4121-9ee1-b7017c73179d",
+      "name": "Telegram Nhan Lenh",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        384
+      ],
+      "webhookId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "credentials": {
+        "telegramApi": {
+          "id": "PTo3BoKStz2npKbB",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst msg = ($input.first().json.message?.text || '').toLowerCase().trim();\nconst chatId = $input.first().json.message?.chat?.id?.toString()\n             || $input.first().json.message?.from?.id?.toString() || '';\nconst BASE = {\n  ly_hon:  'Professional Vietnamese female lawyer consulting a woman aged 30-40 in a modern law office, warm natural lighting, emotional but hopeful atmosphere, luxury interior, editorial photography, ultra realistic, high detail, shallow depth of field, no text, no watermark',\n  dat_dai: 'Vietnamese man aged 40-60 reviewing land ownership documents with professional lawyer in modern office, land dispute consultation, premium business environment, realistic paperwork, editorial photography, ultra realistic, high detail, no text, no watermark',\n  hinh_su: 'Vietnamese family consulting criminal defense lawyer in modern law office, urgent legal consultation, professional atmosphere, trust and reassurance, editorial photography, ultra realistic, high detail, no text, no watermark'\n};\nconst QUERIES = {\n  ly_hon:  ['site:facebook.com \"ly hon\"','site:facebook.com \"quyen nuoi con\"','site:facebook.com \"chia tai san ly hon\"','ly hon don phuong 2025','ly hon khi chong ngoai tinh quyen loi'],\n  dat_dai: ['site:facebook.com \"tranh chap dat dai\"','site:facebook.com \"dat thua ke\"','site:facebook.com \"so do\"','lan chiem dat dai xu ly 2025','tranh chap dat hang xom luat'],\n  hinh_su: ['site:facebook.com \"hinh su\"','site:facebook.com \"tam giam\"','site:facebook.com \"an treo\"','to giac toi pham thu tuc 2025','luat su bao chua hinh su Viet Nam']\n};\nconst CFG = {\n  ly_hon: {service:'ly_hon',label:'Ly Hôn',timeSlot:'9h',hashtags:'#LuatDanhThi #LyHon #TuVanLyHon #LuatSuLyHon #ChiaTaiSan',cta:'Nhắn tin TƯ VẤN để Luật Danh Thị đồng hành cùng bạn.',website:$vars.WEBSITE_LY_HON||'https://luatdanhthi.vn/ly-hon'},\n  dat_dai:{service:'dat_dai',label:'Đất Đai',timeSlot:'12h',hashtags:'#LuatDanhThi #DatDai #TraanhChapDatDai #SoDo #LuatSuDatDai',cta:'Nhắn tin ĐẤT ĐAI để được bảo vệ quyền lợi ngay.',website:$vars.WEBSITE_DAT_DAI||'https://luatdanhthi.vn/dat-dai'},\n  hinh_su:{service:'hinh_su',label:'Hình Sự',timeSlot:'20h',hashtags:'#LuatDanhThi #HinhSu #BaoChua #LuatSuHinhSu #KhangCao',cta:'Gọi HÌNH SỰ để được luật sư bảo vệ kịp thời.',website:$vars.WEBSITE_HINH_SU||'https://luatdanhthi.vn/hinh-su'}\n};\nlet key=null;\nif(msg.includes('ly hon')||msg.includes('ly hôn')) key='ly_hon';\nelse if(msg.includes('dat dai')||msg.includes('đất đai')) key='dat_dai';\nelse if(msg.includes('hinh su')||msg.includes('hình sự')) key='hinh_su';\nif(!key) return [{json:{detected:false,chatId,msg}}];\nreturn [{json:{detected:true,chatId,...CFG[key],serpQueries:QUERIES[key],baseImagePrompt:BASE[key]}}];\n"
+      },
+      "id": "52017bda-b04e-4d78-b65a-f06b5d5ae051",
+      "name": "Phan Tich Lenh",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.detected }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f779328c-bb16-4dbb-9cc1-36abdda074f0",
+      "name": "Kiem Tra Lenh",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=❓ Lệnh không hợp lệ: <code>{{ $json.msg }}</code>\n\n📝 Lệnh hợp lệ:\n• <code>viết bài ly hôn</code>\n• <code>viết bài đất đai</code>\n• <code>viết bài hình sự</code>",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "3fbd8f3f-2d10-4fc3-b619-6b197f73a21e",
+      "name": "Telegram Khong Hieu",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1968,
+        544
+      ],
+      "webhookId": "c88fcb8d-8aad-4edb-abab-36a22f8c55b3",
+      "credentials": {
+        "telegramApi": {
+          "id": "PTo3BoKStz2npKbB",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=⏳ <b>Đang xử lý {{ $json.label }}...</b>\n\n🗂️ Topics DB → 🔍 SerpAPI → ⭐ Score → ✍️ Viết → 📊 Viral Check → 🖼️ Ảnh → 📱 Facebook\n\nVui lòng chờ 3-5 phút.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "ea5385c9-c700-4f6d-a92e-9e8196b84cdd",
+      "name": "Telegram Dang Xu Ly",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1968,
+        256
+      ],
+      "webhookId": "c1ce6834-56a0-474b-96ca-6daa85ef010a",
+      "credentials": {
+        "telegramApi": {
+          "id": "PTo3BoKStz2npKbB",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $vars.SPREADSHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Topics",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "4e58fdef-2c68-44ea-8c3f-ad6d63cabfa7",
+      "name": "Doc TOPICS Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2512,
+        512
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst meta = $('Phan Tich Lenh').first().json;\nconst rows = $input.all()\n  .filter(r=>String(r.json.service||'').trim()===meta.service)\n  .sort((a,b)=>String(b.json.created_at||'').localeCompare(String(a.json.created_at||'')))\n  .slice(0,200);\nconst existingTopics = rows.map(r=>({kw:String(r.json.topic_keyword||'').trim(),ti:String(r.json.topic_title||'').trim(),sc:Number(r.json.topic_score||0)})).filter(t=>t.kw.length>2||t.ti.length>5);\nreturn [{json:{...meta,existingTopics,existingCount:existingTopics.length}}];\n"
+      },
+      "id": "71768e01-6371-466c-ba5c-2b155dfaa046",
+      "name": "Loc TOPICS Da Dung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst meta=$input.first().json;\nreturn (meta.serpQueries||[]).map((q,i)=>({json:{query:q,queryIndex:i,...meta}}));\n"
+      },
+      "id": "2009197e-7619-4e4d-b422-ca63c2d2ed41",
+      "name": "Tao Cac Query SerpAPI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "api_key",
+              "value": "={{ $vars.SERPAPI_KEY }}"
+            },
+            {
+              "name": "hl",
+              "value": "vi"
+            },
+            {
+              "name": "gl",
+              "value": "vn"
+            },
+            {
+              "name": "num",
+              "value": "8"
+            },
+            {
+              "name": "engine",
+              "value": "google"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c22c3b20-2b8c-46c1-8803-8fe5e48c0b32",
+      "name": "SerpAPI Tung Query",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1936,
+        992
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst meta=$('Loc TOPICS Da Dung').first().json;\nconst all=$input.all();\nconst organic=[],related=[],questions=[];\nall.forEach((item,idx)=>{\n  const d=item.json,lbl='[Q'+(idx+1)+'] ';\n  (d.organic_results||[]).slice(0,4).forEach(r=>organic.push(lbl+(r.title||'')+' — '+(r.snippet||'').substring(0,120)));\n  (d.related_searches||[]).slice(0,3).forEach(r=>related.push(r.query||''));\n  (d.related_questions||[]).slice(0,2).forEach(q=>questions.push(q.question||''));\n});\nconst serpSummary=[\n  'KẾT QUẢ TỪ '+all.length+' QUERIES:','',\n  organic.slice(0,25).join('\\n'),'',\n  related.length?'LIÊN QUAN:\\n'+(new Set(related)).values().next&&[...new Set(related)].slice(0,10).join(' | '):'',\n  questions.length?'NGƯỜI DÙNG HỎI:\\n'+(new Set(questions)).values().next&&[...new Set(questions)].slice(0,8).join('\\n'):''\n].filter(Boolean).join('\\n');\nreturn [{json:{...meta,serpSummary}}];\n"
+      },
+      "id": "a9a93df4-372e-42d0-863a-b30a53b8b5dd",
+      "name": "Gop Ket Qua SerpAPI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2176,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $vars.SPREADSHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Facebook_Insights",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "id": "ba7a38bb-7170-4286-8198-320b85e72e76",
+      "name": "Doc FB Insights",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2416,
+        992
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst serpMeta=$('Gop Ket Qua SerpAPI').first().json;\nconst allInsights=$input.all();\nconst service=serpMeta.service;\nconst rows=allInsights.filter(r=>String(r.json.service||'').trim()===service&&Number(r.json.performance_score||0)>0);\nif(rows.length<5){return [{json:{...serpMeta,winningPatterns:'Chưa có đủ dữ liệu học — đây là bài đầu tiên, viết theo best practice.',losingPatterns:'N/A',hasLearning:false}}];}\nconst sorted=rows.sort((a,b)=>Number(b.json.performance_score||0)-Number(a.json.performance_score||0));\nconst top=sorted.slice(0,Math.min(20,Math.ceil(sorted.length/2)));\nconst bot=sorted.slice(-Math.min(20,Math.ceil(sorted.length/2)));\nconst fmt=arr=>arr.map((r,i)=>(i+1)+'. ['+Number(r.json.performance_score||0)+'pts] '+String(r.json.topic_keyword||'')+' | VS:'+Number(r.json.viral_score||0)).join('\\n');\nconst winningPatterns='BÀI HIỆU QUẢ CAO (học theo):\\n'+fmt(top);\nconst losingPatterns='BÀI HIỆU QUẢ THẤP (tránh):\\n'+fmt(bot);\nreturn [{json:{...serpMeta,winningPatterns,losingPatterns,hasLearning:true,insightCount:rows.length}}];\n"
+      },
+      "id": "4cc04b10-ad06-466e-8abb-34e2d327c952",
+      "name": "Phan Tich Bai Hieu Qua",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d=$input.first().json;\nconst topicList=d.existingTopics.length>0?d.existingTopics.map((t,i)=>(i+1)+'. ['+t.kw+'] '+t.ti+(t.sc?' (Score:'+t.sc+')':'')).join('\\n'):'(Chưa có topic nào)';\nconst system=[\n  'Bạn là chuyên gia content pháp lý Việt Nam, chuyên phân tích xu hướng mạng xã hội.',\n  'Nhiệm vụ: Đề xuất 1 topic mới cho dịch vụ '+d.label+', chấm điểm và chọn topic cao điểm nhất.',\n  '',\n  'THANG ĐIỂM TOPIC SCORE (0-100):',\n  '- Search Demand (40%): Mức độ được tìm kiếm thực tế',\n  '- Emotional Impact (30%): Khả năng tạo cảm xúc (ngoại tình, tranh chấp thừa kế > thủ tục hành chính)',\n  '- Conversion Potential (20%): Khả năng tạo khách hàng thuê luật sư',\n  '- Facebook Discussion (10%): Khả năng kéo comment/share',\n  '',\n  '--- '+d.existingCount+' TOPICS ĐÃ DÙNG (KHÔNG LẶP LẠI) ---',\n  topicList,\n  '',\n  d.hasLearning?d.winningPatterns:'',\n  d.hasLearning?d.losingPatterns:'',\n  '',\n  'OUTPUT FORMAT — CHỈ TRẢ VỀ ĐÚNG 6 DÒNG NÀY, KHÔNG THÊM BẤT KỲ TEXT NÀO KHÁC:',\n  'TOPIC_KEYWORD: (2-5 từ khóa)',\n  'TOPIC_TITLE: (câu hỏi/tiêu đề hấp dẫn)',\n  'TOPIC_SCORE: (0-100)',\n  'SEARCH_REASON: (1 câu lý do viral)',\n  'CONTENT_TYPE: CASE hoặc TIPS hoặc QA hoặc LAW',\n  'SCENE_DESCRIPTION: (English, max 12 words, specific visual scene)',\n  '',\n  'TUYỆT ĐỐI KHÔNG dùng ## hay **. KHÔNG viết phân tích. Bắt đầu NGAY bằng TOPIC_KEYWORD:'\n].filter(Boolean).join('\\n');\nconst body={model:'claude-sonnet-4-6',max_tokens:200,system:system,\n  messages:[{role:'user',content:'Dữ liệu:\\n\\n'+d.serpSummary+'\\n\\nChọn 1 topic tốt nhất cho '+d.label+'.'}]};\nreturn [{json:{requestBody:JSON.stringify(body),meta:d}}];"
+      },
+      "id": "63b1fae6-25ca-4816-910b-010abc0b2ce7",
+      "name": "Xay Prompt Chon Topic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.parse($json.requestBody) }}",
+        "options": {}
+      },
+      "id": "7fcd88ff-40b0-4611-88bc-318943de5f47",
+      "name": "Claude Chon Topic",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1728,
+        1376
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uFfEa2eeGBRHd5uw",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $('Xay Prompt Chon Topic').first().json.meta;\nconst rawContent = $input.first().json.content[0].text.trim();\n\n// Tìm key BẤT KỲ vị trí trong text, xử lý mọi kiểu markdown Claude trả về\nconst get = k => {\n  // Match: KEY followed by : or whitespace, then capture rest of line\n  const m = rawContent.match(new RegExp(k + '[\\\\s]*[:\\\\s][\\\\s]*([^\\\\n\\\\r]+)', 'i'));\n  return m ? m[1].replace(/[*#_`]/g, '').trim() : '';\n};\n\nconst topicKeyword = get('TOPIC_KEYWORD');\nconst topicTitle   = get('TOPIC_TITLE');\nconst topicScore   = parseInt(get('TOPIC_SCORE')) || 75;\nconst searchReason = get('SEARCH_REASON');\nconst contentType  = (get('CONTENT_TYPE') || 'CASE').replace(/\\s.*/,'').toUpperCase();\nconst sceneDesc    = get('SCENE_DESCRIPTION');\n\nif (!topicKeyword || !topicTitle) {\n  throw new Error('RAW OUTPUT: ' + rawContent.substring(0, 500));\n}\n\nconst vnNow  = new Date(Date.now() + 7 * 3600 * 1000);\nconst today  = vnNow.toISOString().split('T')[0];\nconst postId = 'LDT-' + today.replace(/-/g, '') + '-' + meta.timeSlot.toUpperCase() + '-'\n             + meta.service.toUpperCase().substring(0, 4) + '-'\n             + Date.now().toString().slice(-4);\n\nreturn [{json:{\n  ...meta, today, postId,\n  topicKeyword, topicTitle, topicScore,\n  searchReason, contentType, sceneDesc,\n  finalImagePrompt: meta.baseImagePrompt + ', ' + (sceneDesc || 'professional legal consultation')\n}}];"
+      },
+      "id": "9dedbd72-c83c-43c8-b4ef-80a9f2b04122",
+      "name": "Parse Topic Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $vars.SPREADSHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Topics"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "service": "={{ $json.service }}",
+            "topic_keyword": "={{ $json.topicKeyword }}",
+            "topic_title": "={{ $json.topicTitle }}",
+            "content_type": "={{ $json.contentType }}",
+            "topic_score": "={{ $json.topicScore }}",
+            "created_at": "={{ $json.today }}",
+            "post_id": "={{ $json.postId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic_keyword",
+              "displayName": "topic_keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic_title",
+              "displayName": "topic_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "content_type",
+              "displayName": "content_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic_score",
+              "displayName": "topic_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_id",
+              "displayName": "post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1e552f93-eef1-465e-98f2-d052bed7eda8",
+      "name": "Luu TOPICS Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2368,
+        1376
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst d=$('Parse Topic Output').first().json;\nconst learning=d.hasLearning?'\\n\\nHỌC TỪ DỮ LIỆU THỰC:\\n'+d.winningPatterns+'\\n'+d.losingPatterns:'';\nconst system=['Bạn là Social Media Manager Công ty Luật Danh Thị.','Viết 1 bài Facebook: gần gũi, đồng cảm, kể chuyện thực tế, KHÔNG học thuật.','Không cam kết chắc thắng. Không dùng em dash. Đoạn ngắn, dễ đọc mobile.',learning,'CTA: '+d.cta,'Hashtags: '+d.hashtags,'Độ dài: 380-500 ký tự (không tính hashtag)','','OUTPUT FORMAT:','TITLE: (tiêu đề)','HOOK: (câu đầu, max 80 ký tự)','KEY_POINTS: điểm1 | điểm2 | điểm3','FACEBOOK_TEXT_START','(nội dung + CTA + hashtags)','FACEBOOK_TEXT_END'].join('\\n');\nconst body={model:'claude-sonnet-4-6',max_tokens:2048,system:system,messages:[{role:'user',content:'Dịch vụ: '+d.label+'\\nPost ID: '+d.postId+'\\nLoại: '+d.contentType+'\\nChủ đề: '+d.topicTitle+'\\nTừ khóa: '+d.topicKeyword+'\\nLý do viral: '+d.searchReason}]};\nreturn [{json:{requestBody:JSON.stringify(body),postData:d}}];\n"
+      },
+      "id": "ca99d64e-5e70-48f6-acc8-786e74e9aecc",
+      "name": "Xay Prompt Viet Bai",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2672,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.parse($json.requestBody) }}",
+        "options": {}
+      },
+      "id": "900d9e49-5088-4d7d-b473-13c128abc12b",
+      "name": "Claude Viet Bai",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1264,
+        1664
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uFfEa2eeGBRHd5uw",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const postData=$('Xay Prompt Viet Bai').first().json.postData;\nconst draftContent=$input.first().json.content[0].text.trim();\nconst tm=draftContent.match(/FACEBOOK_TEXT_START\\r?\\n([\\s\\S]*?)\\r?\\nFACEBOOK_TEXT_END/);\nconst draftText=tm?tm[1].trim():draftContent;\nconst get=k=>{const m=draftContent.match(new RegExp(k+'[\\\\s]*[:\\\\s][\\\\s]*([^\\\\n\\\\r]+)','i'));return m?m[1].replace(/[*#_]/g,'').trim():''};\nconst system=[\n  'Bạn là Viral Content Analyst chuyên Facebook Việt Nam.',\n  '',\n  'THANG ĐIỂM (0-100):',\n  '- HOOK_STRENGTH (0-25): Câu đầu có khiến người dừng scroll?',\n  '- EMOTIONAL_IMPACT (0-25): Bài có gây cảm xúc mạnh?',\n  '- COMMENT_POTENTIAL (0-25): Kéo người comment/hỏi thêm?',\n  '- SHARE_POTENTIAL (0-25): Người ta có share cho người quen?',\n  '',\n  'QUY TẮC:',\n  '- VIRAL_SCORE = tổng 4 điểm',\n  '- Nếu VIRAL_SCORE < 80: VIẾT LẠI TOÀN BỘ bài, cải thiện điểm yếu',\n  '- Nếu VIRAL_SCORE >= 80: Giữ nguyên bài, chép lại y hệt',\n  '',\n  'OUTPUT FORMAT — CHỈ TRẢ VỀ CÁC DÒNG NÀY, KHÔNG THÊM TEXT KHÁC:',\n  'HOOK_STRENGTH: (0-25)',\n  'EMOTIONAL_IMPACT: (0-25)',\n  'COMMENT_POTENTIAL: (0-25)',\n  'SHARE_POTENTIAL: (0-25)',\n  'VIRAL_SCORE: (0-100)',\n  'IMPROVEMENT: (giải thích hoặc \"Đạt chuẩn viral\")',\n  'FINAL_TEXT_START',\n  '(bài CUỐI CÙNG — viết lại hoặc giữ nguyên, bao gồm CTA + hashtags)',\n  'FINAL_TEXT_END',\n  '',\n  'TUYỆT ĐỐI KHÔNG dùng ## hay **. Bắt đầu NGAY bằng HOOK_STRENGTH:'\n].join('\\n');\nconst body={model:'claude-sonnet-4-6',max_tokens:2048,system:system,messages:[{role:'user',content:'Chấm điểm và tối ưu bài viết này:\\n\\n'+draftText+'\\n\\nDịch vụ: '+postData.label+' | Chủ đề: '+postData.topicTitle}]};\nreturn [{json:{requestBody:JSON.stringify(body),postData,draftTitle:get('TITLE'),draftHook:get('HOOK'),draftKeyPoints:get('KEY_POINTS')}}];"
+      },
+      "id": "3bd2d759-0e09-47db-a219-6a7b04c48214",
+      "name": "Xay Prompt Viral Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        1664
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.parse($json.requestBody) }}",
+        "options": {}
+      },
+      "id": "708f29b7-b2c9-4180-ac9a-8e86068a1301",
+      "name": "Claude Viral Optimizer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1776,
+        1664
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uFfEa2eeGBRHd5uw",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev=$('Xay Prompt Viral Check').first().json;\nconst postData=prev.postData;\nconst rawV=$input.first().json.content[0].text.trim();\n// Strip markdown trước khi parse\nconst content=rawV.replace(/\\*{1,3}/g,'').replace(/^#+\\s*/gm,'');\nconst get=k=>{const m=content.match(new RegExp(k+'[\\\\s]*[:\\\\s][\\\\s]*([^\\\\n\\\\r]+)','i'));return m?m[1].trim():''};\n// FINAL_TEXT: try both raw and stripped versions\nlet tm=rawV.match(/FINAL_TEXT_START[\\r\\n]+([\\s\\S]*?)[\\r\\n]+FINAL_TEXT_END/);\nif(!tm) tm=content.match(/FINAL_TEXT_START[\\r\\n]+([\\s\\S]*?)[\\r\\n]+FINAL_TEXT_END/);\nconst finalText=tm?tm[1].trim():'';\nif(!finalText) throw new Error('Missing FINAL_TEXT_START/END. Got: '+rawV.substring(0,300));\nconst viralScore=parseInt(get('VIRAL_SCORE'))||80;\nconst hookStrength=parseInt(get('HOOK_STRENGTH'))||0;\nconst emotionalImpact=parseInt(get('EMOTIONAL_IMPACT'))||0;\nconst commentPotential=parseInt(get('COMMENT_POTENTIAL'))||0;\nconst sharePotential=parseInt(get('SHARE_POTENTIAL'))||0;\nconst improvement=get('IMPROVEMENT');\nconst rewritten=viralScore<80;\nreturn [{json:{\n  post_id:postData.postId,date:postData.today,time_slot:postData.timeSlot,\n  service:postData.service,content_type:postData.contentType,\n  title:prev.draftTitle||postData.topicTitle,hook:prev.draftHook,key_points:prev.draftKeyPoints,\n  cta:'',hashtags:postData.hashtags,chk_mention:'FALSE',\n  facebook_text:finalText,character_count:finalText.length,\n  image_prompt:postData.finalImagePrompt,\n  drive_image_url:'',status:'CREATING',\n  facebook_post_id:'',comment_text:'',comment_id:'',posted_at:'',commented_at:'',\n  notes:'Topic:'+postData.topicKeyword+'|VS:'+viralScore+(rewritten?' (rewritten)':''),\n  website:postData.website,chatId:postData.chatId,serviceLabel:postData.label,\n  viral_score:viralScore,hook_strength:hookStrength,emotional_impact:emotionalImpact,\n  comment_potential:commentPotential,share_potential:sharePotential,\n  improvement,topic_score:postData.topicScore,topicKeyword:postData.topicKeyword\n}}];"
+      },
+      "id": "f6a7a46d-2c44-4a2d-9c41-d2d538907d31",
+      "name": "Parse Viral Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        1664
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $vars.SPREADSHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Content"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "post_id",
+              "displayName": "post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "time_slot",
+              "displayName": "time_slot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "content_type",
+              "displayName": "content_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "key_points",
+              "displayName": "key_points",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hashtags",
+              "displayName": "hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook_text",
+              "displayName": "facebook_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "character_count",
+              "displayName": "character_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "image_prompt",
+              "displayName": "image_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "topic_score",
+              "displayName": "topic_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "viral_score",
+              "displayName": "viral_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook_strength",
+              "displayName": "hook_strength",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "emotional_impact",
+              "displayName": "emotional_impact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment_potential",
+              "displayName": "comment_potential",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "share_potential",
+              "displayName": "share_potential",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "improvement",
+              "displayName": "improvement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "inbox_count",
+              "displayName": "inbox_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_count",
+              "displayName": "lead_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "performance_score",
+              "displayName": "performance_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "drive_image_url",
+              "displayName": "drive_image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook_post_id",
+              "displayName": "facebook_post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "posted_at",
+              "displayName": "posted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "commented_at",
+              "displayName": "commented_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment_text",
+              "displayName": "comment_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment_id",
+              "displayName": "comment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ec09cef0-aa8f-42cd-b0f3-9ab6a9408fc2",
+      "name": "Luu Vao Content Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2480,
+        1664
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inp = $input.first() || {};\nconst inpJson = inp.json || {};\n\n// Chon Anh Tu Kho đã build public R2 URL trực tiếp\nlet khData = {};\ntry { khData = $('Chon Anh Tu Kho').first()?.json || {}; } catch(e) {}\n\nconst caption  = khData.facebook_text || inpJson.facebook_text || inpJson.caption || '';\nconst imageUrl = khData.imageUrl || inpJson.imageUrl || '';\nconst hasImage = !!imageUrl;\n\nreturn [{ json: { ...khData, ...inpJson, caption, imageUrl, hasImage } }];"
+      },
+      "id": "ba79f82a-a700-4df2-a696-11173b5217f4",
+      "name": "Chuan Bi Caption",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2848,
+        2016
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v19.0/{{ $vars.FB_PAGE_ID }}/photos",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('Chuan Bi Caption').first().json.imageUrl }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('Chuan Bi Caption').first().json.caption }}"
+            },
+            {
+              "name": "published",
+              "value": "true"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $vars.FB_ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "75bcf999-90b1-4f5f-b470-f4f8fad39136",
+      "name": "Dang Len Facebook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3380,
+        1916
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "const inp = ($input.first() || {}).json || {};\nconst d   = ($('Chuan Bi Caption').first() || {}).json || {};\nconst chatId = d.chatId\n  || ($('Xay Prompt Chon Topic').first() || {}).json?.meta?.chatId\n  || ($('Xay Prompt Chon Topic').first() || {}).json?.chatId\n  || '';\n\n// POST /photos trả về { id: photo_id, post_id: 'PAGE_ID_POST_ID' }\n// POST /feed trả về { id: 'PAGE_ID_POST_ID' }\n// Ưu tiên post_id (từ /photos) để lấy đúng feed post ID\nconst fbPostId = inp.post_id || inp.id || null;\nconst postedWith = (d.hasImage && fbPostId) ? 'photo' : 'text';\nconst postedAt = new Date(Date.now()+7*3600*1000).toISOString().replace('T',' ').substring(0,19);\n\nreturn [{json:{\n  ...d, ...inp,\n  chatId, fbPostId, postedAt, postedWith,\n  title:       d.topicTitle || d.topic_title || '',\n  topic_score: d.topicScore  || d.topic_score  || 0,\n  viral_score: d.viralScore  || d.viral_score  || 0,\n  fbPostUrl:   fbPostId ? 'https://www.facebook.com/' + fbPostId.toString().replace('_','/posts/') : 'FAILED'\n}}];"
+      },
+      "id": "292fd6e0-4f34-4854-81a0-2fec85155a0c",
+      "name": "Lay FB Post ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        2416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $vars.SPREADSHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Content"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "post_id": "={{ $json.post_id }}",
+            "drive_image_url": "={{ $json.driveImageUrl }}",
+            "facebook_post_id": "={{ $json.fbPostId }}",
+            "posted_at": "={{ $json.postedAt }}",
+            "viral_score": "={{ $json.viral_score }}",
+            "status": "POSTED"
+          },
+          "matchingColumns": [
+            "post_id"
+          ],
+          "schema": [
+            {
+              "id": "post_id",
+              "displayName": "post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "time_slot",
+              "displayName": "time_slot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "content_type",
+              "displayName": "content_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "key_points",
+              "displayName": "key_points",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hashtags",
+              "displayName": "hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook_text",
+              "displayName": "facebook_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "character_count",
+              "displayName": "character_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "image_prompt",
+              "displayName": "image_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "topic_score",
+              "displayName": "topic_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "viral_score",
+              "displayName": "viral_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook_strength",
+              "displayName": "hook_strength",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "emotional_impact",
+              "displayName": "emotional_impact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment_potential",
+              "displayName": "comment_potential",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "share_potential",
+              "displayName": "share_potential",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "improvement",
+              "displayName": "improvement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "inbox_count",
+              "displayName": "inbox_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_count",
+              "displayName": "lead_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "performance_score",
+              "displayName": "performance_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "drive_image_url",
+              "displayName": "drive_image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook_post_id",
+              "displayName": "facebook_post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "posted_at",
+              "displayName": "posted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "commented_at",
+              "displayName": "commented_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment_text",
+              "displayName": "comment_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment_id",
+              "displayName": "comment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b52250fc-ff0f-44d3-8a1e-e8d03fe65aa0",
+      "name": "Sheets Cap Nhat POSTED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1920,
+        2416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Lay FB Post ID').first().json.chatId }}",
+        "text": "={{ $('Lay FB Post ID').first().json.fbPostId ? '✅' : '⚠️' }} Đã đăng!\n\n📌 {{ $('Lay FB Post ID').first().json.title }}\n⭐ Topic: {{ $('Lay FB Post ID').first().json.topic_score }}/100\n📊 Viral: {{ $('Lay FB Post ID').first().json.viral_score }}/100\n🖼️ {{ $('Lay FB Post ID').first().json.postedWith === 'photo' ? 'Có ảnh ✨ từ kho R2' : 'Text only — không tải được ảnh từ R2' }}\n🔗 {{ $('Lay FB Post ID').first().json.fbPostUrl }}\n\n⏳ Chờ 30 phút → comment...",
+        "additionalFields": {}
+      },
+      "id": "b9ff36dc-f9dc-437e-9ca5-aedbfa63ae23",
+      "name": "Telegram Da Dang Bai",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2352,
+        2416
+      ],
+      "webhookId": "c9eb40bc-7c1c-4b6d-8b70-e25ce9e66aa1",
+      "credentials": {
+        "telegramApi": {
+          "id": "PTo3BoKStz2npKbB",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "minutes"
+      },
+      "id": "65c42640-3d1f-4009-92c8-78299984b74d",
+      "name": "Cho 30 Phut",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        2672,
+        2416
+      ],
+      "webhookId": "356fc61c-0b02-414f-bf0f-66d206c3da9a"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst d=$('Lay FB Post ID').first().json;\nconst system='Bạn là Social Media Manager Công ty Luật Danh Thị.\\nViết comment bổ sung: 3-4 câu, thêm 1-2 thông tin hữu ích, kết bằng link website. Không lặp bài. Không em dash.';\nconst body={model:'claude-sonnet-4-6',max_tokens:512,system:system,messages:[{role:'user',content:'Dịch vụ:'+d.service+'\\nTiêu đề:'+d.title+'\\nĐiểm:'+d.key_points+'\\nLink:'+d.website}]};\nreturn [{json:{requestBody:JSON.stringify(body),fbPostId:d.fbPostId,post_id:d.post_id,chatId:d.chatId,title:d.title,serviceLabel:d.serviceLabel,fbPostUrl:d.fbPostUrl,viral_score:d.viral_score,topic_score:d.topic_score,topicKeyword:d.topicKeyword,service:d.service,today:d.date}}];\n"
+      },
+      "id": "1acf3928-a9d5-4b31-a194-8ffd83307ade",
+      "name": "Xay Body Comment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3024,
+        2416
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.parse($json.requestBody) }}",
+        "options": {}
+      },
+      "id": "079e603c-40cb-4b29-8517-714be899ccfe",
+      "name": "Claude Viet Comment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1280,
+        2864
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "uFfEa2eeGBRHd5uw",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst t=$input.first().json.content[0].text.trim();\nconst p=$('Xay Body Comment').first().json;\nreturn [{json:{commentText:t,...p}}];\n"
+      },
+      "id": "096f2e7e-c272-4824-aa82-afab961dad22",
+      "name": "Parse Comment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1632,
+        2864
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v19.0/{{ $json.fbPostId }}/comments",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.commentText }}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $vars.FB_ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8dd72cc2-7eb5-4711-928d-72a81cac4485",
+      "name": "Dang Comment Facebook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1984,
+        2864
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $vars.SPREADSHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Content"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "post_id": "={{ $('Parse Comment').first().json.post_id }}",
+            "comment_id": "={{ $json.id }}",
+            "comment_text": "={{ $('Parse Comment').first().json.commentText }}",
+            "commented_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "post_id"
+          ],
+          "schema": [
+            {
+              "id": "post_id",
+              "displayName": "post_id",
+              "defaultMatch": true,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "comment_id",
+              "displayName": "comment_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "comment_text",
+              "displayName": "comment_text",
+              "defaultMatch": false,
+              "canBeUsedToMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "commented_at",
+              "displayName": "commented_at",
+              "defaultMatch": false,
+              "canBeUsedToMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "696b9a44-52c8-4b4a-a19a-8a6acdc08afc",
+      "name": "Sheets Cap Nhat Comment",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2368,
+        2864
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Parse Comment').first().json.chatId }}",
+        "text": "=🎉 <b>HOÀN TẤT!</b>\n\n📌 <b>{{ $('Parse Comment').first().json.title }}</b>\n\n⭐ Topic Score: {{ $('Parse Comment').first().json.topic_score }}/100\n📊 Viral Score: {{ $('Parse Comment').first().json.viral_score }}/100\n✅ Đăng FB + Comment + Lưu Sheet\n🗂️ Topics DB đã cập nhật\n\n🔗 {{ $('Parse Comment').first().json.fbPostUrl }}\n\n👉 Gửi <b>viết bài [dịch vụ]</b> tiếp theo.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "ddc8b602-ed2b-41ac-9774-8f894c6bc53f",
+      "name": "Telegram Hoan Tat",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2720,
+        2864
+      ],
+      "webhookId": "6d52b243-d777-42ae-a66d-a9b880d4be69",
+      "credentials": {
+        "telegramApi": {
+          "id": "PTo3BoKStz2npKbB",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "73afda7a-6ab3-4876-a1cf-26098696c747",
+      "name": "IF Co Anh",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        3100,
+        2016
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.hasImage }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal",
+                "name": "filter.operator.equal"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "042bf737-d62c-447d-91f2-2a5c69faf0cd",
+      "name": "FB Dang Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        3380,
+        2116
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v19.0/{{ $vars.FB_PAGE_ID }}/feed",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $('Chuan Bi Caption').first().json.caption }}"
+            },
+            {
+              "name": "published",
+              "value": "true"
+            },
+            {
+              "name": "access_token",
+              "value": "={{ $vars.FB_ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b42eb701-8150-4f78-8c65-79c231f36372",
+      "name": "Chon Service Cho Anh",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2784,
+        1664
+      ],
+      "parameters": {
+        "jsCode": "\nconst d = $input.first().json || {};\n\n// Map service → category cho IMAGE_LIBRARY\nconst raw = (d.service || 'ly_hon').toLowerCase()\n  .replace(/[-\\s]/g, '_')\n  .replace(/[^a-z_]/g, '');\nconst catMap = {\n  ly_hon:'ly_hon', dat_dai:'dat_dai', hinh_su:'hinh_su',\n  lyhon:'ly_hon',  datdai:'dat_dai',  hinhsu:'hinh_su',\n  'ly hôn':'ly_hon', 'đất đai':'dat_dai', 'hình sự':'hinh_su'\n};\nconst category = catMap[raw] || 'ly_hon';\n\nreturn [{ json: { ...d, imageCategory: category } }];\n"
+      }
+    },
+    {
+      "id": "b6c90f2e-c3a3-464a-a28a-f55b2e162893",
+      "name": "Doc IMAGE_LIBRARY",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        3040,
+        1664
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $vars.IMAGE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "IMAGE_LIBRARY",
+          "mode": "name"
+        },
+        "filtersUI": {},
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "id": "4c338aaf-00c6-4d56-86d1-91f74ebdff53",
+      "name": "Chon Anh Tu Kho",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        1664
+      ],
+      "parameters": {
+        "jsCode": "\nconst R2_BASE = 'https://pub-3b8b5e8b6601441596c0a40d7f1d2ea0.r2.dev';\n\nconst d = $('Chon Service Cho Anh').first().json || {};\nconst category = d.imageCategory || 'ly_hon';\n\nconst allRows = $input.all().map(i => i.json);\nconst filtered = allRows.filter(r => r.Category === category && r.ID);\n\nif (!filtered.length) {\n  return [{ json: { ...d, hasImage: false, imageUrl: '', imageId: null, imageUsedCount: 0 } }];\n}\n\nfiltered.sort((a,b) => parseInt(a.UsedCount||0) - parseInt(b.UsedCount||0));\nconst pool = filtered.slice(0, Math.min(5, filtered.length));\nconst chosen = pool[Math.floor(Math.random() * pool.length)];\n\n// Xây URL từ R2 public base (đã xác nhận hoạt động)\nconst folderMap = {ly_hon:'ly-hon', dat_dai:'dat-dai', hinh_su:'hinh-su'};\nconst folder = folderMap[chosen.Category] || chosen.Category.replace('_','-');\nconst imageUrl = R2_BASE + '/' + folder + '/' + chosen.ID + '.jpg';\n\nreturn [{ json: {\n  ...d,\n  hasImage: true,\n  imageUrl,\n  imageId: chosen.ID,\n  imageCategory: chosen.Category,\n  imagePrompt: chosen.Prompt || '',\n  imageUsedCount: parseInt(chosen.UsedCount || 0)\n} }];\n"
+      }
+    },
+    {
+      "id": "4e94fbe4-052e-4117-99fe-c9208a91ec8f",
+      "name": "Cap Nhat UsedCount",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        3580,
+        1916
+      ],
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $vars.IMAGE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "IMAGE_LIBRARY",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "ID"
+          ],
+          "value": {
+            "ID": "={{ $('Chon Anh Tu Kho').first().json.imageId }}",
+            "UsedCount": "={{ ($('Chon Anh Tu Kho').first().json.imageUsedCount || 0) + 1 }}",
+            "LastUsed": "={{ new Date(Date.now()+7*3600*1000).toISOString().split('T')[0] }}"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Nhan Lenh": {
+      "main": [
+        [
+          {
+            "node": "Phan Tich Lenh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phan Tich Lenh": {
+      "main": [
+        [
+          {
+            "node": "Kiem Tra Lenh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiem Tra Lenh": {
+      "main": [
+        [
+          {
+            "node": "Telegram Dang Xu Ly",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram Khong Hieu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Dang Xu Ly": {
+      "main": [
+        [
+          {
+            "node": "Doc TOPICS Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Doc TOPICS Sheet": {
+      "main": [
+        [
+          {
+            "node": "Loc TOPICS Da Dung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loc TOPICS Da Dung": {
+      "main": [
+        [
+          {
+            "node": "Tao Cac Query SerpAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tao Cac Query SerpAPI": {
+      "main": [
+        [
+          {
+            "node": "SerpAPI Tung Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI Tung Query": {
+      "main": [
+        [
+          {
+            "node": "Gop Ket Qua SerpAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gop Ket Qua SerpAPI": {
+      "main": [
+        [
+          {
+            "node": "Doc FB Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Doc FB Insights": {
+      "main": [
+        [
+          {
+            "node": "Phan Tich Bai Hieu Qua",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phan Tich Bai Hieu Qua": {
+      "main": [
+        [
+          {
+            "node": "Xay Prompt Chon Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Xay Prompt Chon Topic": {
+      "main": [
+        [
+          {
+            "node": "Claude Chon Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Chon Topic": {
+      "main": [
+        [
+          {
+            "node": "Parse Topic Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Topic Output": {
+      "main": [
+        [
+          {
+            "node": "Luu TOPICS Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Luu TOPICS Sheet": {
+      "main": [
+        [
+          {
+            "node": "Xay Prompt Viet Bai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Xay Prompt Viet Bai": {
+      "main": [
+        [
+          {
+            "node": "Claude Viet Bai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Viet Bai": {
+      "main": [
+        [
+          {
+            "node": "Xay Prompt Viral Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Xay Prompt Viral Check": {
+      "main": [
+        [
+          {
+            "node": "Claude Viral Optimizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Viral Optimizer": {
+      "main": [
+        [
+          {
+            "node": "Parse Viral Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Viral Output": {
+      "main": [
+        [
+          {
+            "node": "Luu Vao Content Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Luu Vao Content Sheet": {
+      "main": [
+        [
+          {
+            "node": "Chon Service Cho Anh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chuan Bi Caption": {
+      "main": [
+        [
+          {
+            "node": "Dang Len Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dang Len Facebook": {
+      "main": [
+        [
+          {
+            "node": "Lay FB Post ID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Cap Nhat UsedCount",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "FB Dang Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lay FB Post ID": {
+      "main": [
+        [
+          {
+            "node": "Sheets Cap Nhat POSTED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets Cap Nhat POSTED": {
+      "main": [
+        [
+          {
+            "node": "Telegram Da Dang Bai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Da Dang Bai": {
+      "main": [
+        [
+          {
+            "node": "Cho 30 Phut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cho 30 Phut": {
+      "main": [
+        [
+          {
+            "node": "Xay Body Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Xay Body Comment": {
+      "main": [
+        [
+          {
+            "node": "Claude Viet Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Viet Comment": {
+      "main": [
+        [
+          {
+            "node": "Parse Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Comment": {
+      "main": [
+        [
+          {
+            "node": "Dang Comment Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dang Comment Facebook": {
+      "main": [
+        [
+          {
+            "node": "Sheets Cap Nhat Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets Cap Nhat Comment": {
+      "main": [
+        [
+          {
+            "node": "Telegram Hoan Tat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Co Anh": {
+      "main": [
+        [
+          {
+            "node": "Dang Len Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "FB Dang Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FB Dang Feed": {
+      "main": [
+        [
+          {
+            "node": "Lay FB Post ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chon Service Cho Anh": {
+      "main": [
+        [
+          {
+            "node": "Doc IMAGE_LIBRARY",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Doc IMAGE_LIBRARY": {
+      "main": [
+        [
+          {
+            "node": "Chon Anh Tu Kho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chon Anh Tu Kho": {
+      "main": [
+        [
+          {
+            "node": "Chuan Bi Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cap Nhat UsedCount": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5cf3806f-ed02-4fe5-a4b2-8e3274a88551",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7be23ed37249f10a5c9ff0d2daf780ef312b890e91ee72ea48fc64c6a20d1a09"
+  },
+  "nodeGroups": [],
+  "id": "Vn0D0NeQ5Bnb8RJK",
+  "tags": [
+    {
+      "updatedAt": "2026-06-16T06:43:42.779Z",
+      "createdAt": "2026-06-16T06:43:42.779Z",
+      "id": "5zQ1VwGbmonsO4gz",
+      "name": "luat-danh-thi"
+    },
+    {
+      "updatedAt": "2026-06-18T13:21:40.957Z",
+      "createdAt": "2026-06-18T13:21:40.957Z",
+      "id": "St0QneRkYLaYk7dt",
+      "name": "master-v3"
+    },
+    {
+      "updatedAt": "2026-06-18T13:21:40.913Z",
+      "createdAt": "2026-06-18T13:21:40.913Z",
+      "id": "XgO1XK1LAhozH663",
+      "name": "viral-score"
+    }
+  ]
+}

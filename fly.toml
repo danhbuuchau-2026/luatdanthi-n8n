@@ -1,0 +1,30 @@
+# Fly.io config — deploy n8n miễn phí
+# https://fly.io (free tier: 3 VMs + 3GB storage)
+
+app = "luatdanthi-n8n"
+primary_region = "sin"   # Singapore — gần Việt Nam nhất
+
+[build]
+  image = "n8nio/n8n:latest"
+
+[env]
+  N8N_HOST            = "luatdanthi-n8n.fly.dev"
+  N8N_PORT            = "5678"
+  N8N_PROTOCOL        = "https"
+  WEBHOOK_URL         = "https://luatdanthi-n8n.fly.dev/"
+  GENERIC_TIMEZONE    = "Asia/Ho_Chi_Minh"
+  N8N_DIAGNOSTICS_ENABLED          = "false"
+  N8N_VERSION_NOTIFICATIONS_ENABLED = "false"
+  N8N_BASIC_AUTH_ACTIVE   = "true"
+  N8N_BASIC_AUTH_USER     = "admin"
+
+[http_service]
+  internal_port = 5678
+  force_https   = true
+  auto_stop_machines  = false
+  auto_start_machines = true
+
+[[mounts]]
+  source      = "n8n_data"
+  destination = "/home/node/.n8n"
+  size_gb     = 1

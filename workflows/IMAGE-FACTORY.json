@@ -1,0 +1,431 @@
+{
+  "name": "IMAGE FACTORY — Tạo Kho Ảnh Luật Danh Thị",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "44067052-67db-4fc8-ab45-f428c094f556",
+      "name": "Telegram Nhan Lenh",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8a725808-ee78-4148-94a2-2e3e4804e997",
+      "credentials": {
+        "telegramApi": {
+          "id": "Pcb4N4hH7oJPCydF",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst msg  = ($input.first().json.message || {});\nconst text = (msg.text || '').trim();\nconst chatId = String((msg.chat || {}).id || '');\n\n// Chỉ nhận lệnh /taoanh hoặc taoanh\nif (!text.toLowerCase().startsWith('/taoanh') && !text.toLowerCase().startsWith('taoanh')) {\n  return [];  // empty → flow dừng hoàn toàn, không lỗi\n}\n\nconst parts = text.split(/\\s+/);\nconst rawCat = (parts[1] || 'lyhon').toLowerCase();\nconst count  = Math.min(parseInt(parts[2]) || 20, 200);\n\nlet category = 'ly_hon';\nif (rawCat.includes('dat') || rawCat.includes('datdai')) category = 'dat_dai';\nelse if (rawCat.includes('hinh') || rawCat.includes('hinhsu')) category = 'hinh_su';\n\nconst prefixMap = { ly_hon:'LH', dat_dai:'DD', hinh_su:'HS' };\nconst folderMap = { ly_hon:'ly-hon', dat_dai:'dat-dai', hinh_su:'hinh-su' };\nreturn [{ json: { category, prefix: prefixMap[category], folder: folderMap[category], count, chatId } }];\n"
+      },
+      "id": "03ece468-2067-4b79-a2ba-d7ae45050257",
+      "name": "Parse Lenh",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=⏳ Đang tạo {{ $json.count }} ảnh {{ $json.category.replace('_',' ').toUpperCase() }}...",
+        "additionalFields": {}
+      },
+      "id": "b4985d56-0bc8-43bc-9073-8f83a85243ee",
+      "name": "Telegram Xac Nhan",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "Pcb4N4hH7oJPCydF",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Parse Lenh').first().json;\nconst scenes = {\"ly_hon\": [\"couple signing divorce agreement at lawyer desk\", \"female lawyer consulting divorced mother about child custody\", \"lawyer reviewing property division documents with client\", \"Vietnamese woman receiving legal advice about alimony\", \"family mediation session with lawyer\", \"lawyer presenting court documents to client\", \"woman consulting female lawyer about divorce rights\", \"elderly couple discussing divorce settlement\", \"lawyer explaining custody arrangement to parent\", \"client signing legal separation papers\", \"Vietnamese mother with children consulting lawyer about custody\", \"lawyer reviewing joint bank account documents for asset division\", \"Vietnamese couple meeting lawyer for marriage dissolution\", \"female lawyer reviewing custody schedule with mother\", \"Vietnamese man consulting about asset division after divorce\", \"lawyer explaining court hearing process to anxious client\", \"Vietnamese grandmother consulting lawyer about grandchildren custody\", \"two lawyers negotiating divorce settlement at conference table\", \"Vietnamese woman reviewing alimony calculation with lawyer\", \"lawyer explaining child support payment structure to father\", \"Vietnamese couple reviewing divorce decree with notary\", \"young Vietnamese mother consulting lawyer about urgent custody\", \"lawyer explaining property deed transfer after divorce\", \"Vietnamese man with emotional distress consulting family lawyer\", \"lawyer preparing court filing for contested divorce\", \"Vietnamese couple at mediation table with two lawyers\", \"female Vietnamese client reviewing divorce financial settlement\", \"lawyer explaining parental rights documentation to mother\", \"Vietnamese family at notary office finalizing divorce paperwork\", \"lawyer showing legal timeline of divorce process on whiteboard\"], \"dat_dai\": [\"Vietnamese family disputing land boundary with lawyer\", \"lawyer reviewing red book land certificate with client\", \"family inheritance land dispute consultation\", \"lawyer explaining property transfer documents\", \"senior citizen consulting about land ownership rights\", \"legal consultation about land encroachment dispute\", \"lawyer reviewing cadastral map with clients\", \"property handover ceremony with legal witness\", \"land dispute mediation at law office\", \"family reviewing property inheritance documents\", \"Vietnamese farmer consulting lawyer about agricultural land rights\", \"elderly parents transferring land title to children with lawyer\", \"lawyer explaining government compensation for land clearance\", \"Vietnamese siblings disputing inherited land parcel\", \"lawyer reviewing construction permit documents with homeowner\", \"Vietnamese couple purchasing land with legal consultation\", \"lawyer explaining red book application process to client\", \"Vietnamese client examining land survey documents with lawyer\", \"lawyer explaining neighbor land encroachment case\", \"Vietnamese family consulting about urban land rezoning compensation\", \"lawyer reviewing original land ownership certificate\", \"Vietnamese elderly man consulting about land reclamation rights\", \"lawyer explaining land use rights transfer documents\", \"Vietnamese family receiving advice about disputed boundary markers\", \"notary certifying land transfer agreement with clients\", \"lawyer preparing eviction case related to land dispute\", \"Vietnamese client reviewing land subdivision documents\", \"lawyer explaining mortgage and land certificate to homeowner\", \"Vietnamese family consulting about land inheritance after parent death\", \"lawyer reviewing government land compensation offer with client\"], \"hinh_su\": [\"Vietnamese lawyer consulting family of criminal defendant\", \"lawyer reviewing criminal case files at desk\", \"defense lawyer discussing case strategy with client\", \"lawyer explaining legal rights to anxious family\", \"criminal defense consultation in modern law office\", \"lawyer preparing court defense documents\", \"family receiving legal guidance about criminal procedure\", \"lawyer meeting with young defendant and family\", \"senior lawyer advising family at police investigation stage\", \"law firm team reviewing complex criminal case files\", \"Vietnamese mother consulting lawyer about detained son\", \"lawyer explaining bail application process to family\", \"defense lawyer reviewing police investigation report\", \"Vietnamese family meeting lawyer to discuss criminal defense\", \"lawyer explaining criminal trial procedure step by step\", \"Vietnamese client consulting about being falsely accused\", \"defense lawyer reviewing evidence with distressed client\", \"Vietnamese family reviewing criminal complaint documents with lawyer\", \"lawyer explaining appeal process after criminal conviction\", \"Vietnamese defendant family consulting experienced defense lawyer\", \"lawyer explaining victim rights in criminal case\", \"Vietnamese woman consulting lawyer about domestic violence criminal case\", \"lawyer reviewing medical evidence in assault case\", \"Vietnamese businessman consulting about fraud defense\", \"defense lawyer presenting evidence documents to worried client\", \"Vietnamese young person consulting lawyer about juvenile criminal case\", \"lawyer explaining statute of limitations in criminal matter\", \"Vietnamese family receiving update on criminal investigation from lawyer\", \"lawyer preparing witness statement for criminal trial\", \"Vietnamese client consulting senior lawyer about criminal record\"]};\nconst sceneList = scenes[d.category] || scenes['ly_hon'];\nconst items = [];\nfor (let i = 0; i < d.count; i++) {\n  const idx    = i + 1;\n  const padded = String(idx).padStart(4,'0');\n  const imageId = d.prefix + '_' + (Date.now() + i) + '_' + padded;\n  const scene   = sceneList[i % sceneList.length];\n  items.push({ json: { ...d, imageId, scene,\n    s3Key: d.folder + '/' + imageId + '.jpg',\n    imageUrl: 'https://img.luatdanhthi.vn/' + d.folder + '/' + imageId + '.jpg',\n    totalCount: d.count, itemIndex: i + 1\n  } });\n}\nreturn items;"
+      },
+      "id": "97abeb5a-5aca-49c5-aac3-8980628aa0e4",
+      "name": "Tao Danh Sach",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "06e78197-43e4-4a35-95c1-0dac77fc41ee",
+      "name": "Split Tung Anh",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tạo prompt từ scene — không cần Gemini API\nconst item = $input.first().json;\nconst scene    = item.scene    || 'Vietnamese lawyer consultation';\nconst category = item.category || 'ly_hon';\nconst styleBase = 'Vietnamese people, professional legal consultation, modern Ho Chi Minh City law office, natural daylight, photorealistic, editorial photography, 35mm camera, shallow depth of field, high detail, no text, no watermark, no logo, no cartoon';\nconst catMod = {\n  'ly_hon':  'warm indoor lighting, emotional consultation atmosphere, family law setting',\n  'dat_dai': 'property documents and land certificates visible, property law consultation',\n  'hinh_su': 'serious formal atmosphere, criminal defense consultation, legal files'\n}[category] || '';\nconst prompt = scene + ', ' + catMod + ', ' + styleBase;\nconst sceneSlug = scene.toLowerCase().replace(/[^a-z0-9]+/g, '_').substring(0, 50);\nreturn [{ json: { ...item, generatedPrompt: prompt, sceneSlug } }];"
+      },
+      "id": "2a5180dc-e65f-4914-8faf-ad981d2c4fd4",
+      "name": "Tao Prompt Local",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cloudflare.com/client/v4/accounts/{{ $vars.CF_ACCOUNT_ID }}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $vars.CF_API_TOKEN }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { prompt: $json.generatedPrompt, num_steps: 8 } }}",
+        "options": {}
+      },
+      "id": "5a3a227e-6992-4046-8a99-ffdf0145375a",
+      "name": "CF FLUX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1328,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 15000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// FLUX HTTP thay thế item — lấy metadata từ Tao Prompt Local (1 hop)\nconst fluxResp = ($input.first() || {}).json || {};\nconst meta     = ($('Tao Prompt Local').item || {}).json || {};\nconst today    = new Date(Date.now() + 7*3600*1000).toISOString().split('T')[0];\n\nconst b64 =\n  (fluxResp.result && typeof fluxResp.result.image === 'string' ? fluxResp.result.image : null) ||\n  (fluxResp.result && typeof fluxResp.result === 'string'       ? fluxResp.result       : null) ||\n  null;\n\nconst status = b64 ? 'FLUX_OK_NO_R2' : 'ERROR';\n\n// Đặt tên field KHỚP ĐÚNG với header Google Sheet\nreturn [{\n  json: {\n    'ID':        meta.imageId         || '',\n    'Category':  meta.category        || '',\n    'Scene':     meta.sceneSlug       || '',\n    'Prompt':    meta.generatedPrompt || '',\n    'URL':       meta.imageUrl        || '',\n    'UsedCount': 0,\n    'LastUsed':  '',\n    'Status':    status,\n    'CreatedAt': today,\n    '_chatId':   meta.chatId          || '',\n    '_s3Key':    meta.s3Key           || '',\n    '_hasImage': !!b64,\n    '_error':    b64 ? null : JSON.stringify(fluxResp).substring(0, 200)\n  },\n  binary: b64 ? {\n    data: { data: b64, mimeType: 'image/jpeg', fileName: (meta.imageId || 'image') + '.jpg' }\n  } : undefined\n}];"
+      },
+      "id": "610a75d9-ba85-4d24-9b8f-3b706d272eb8",
+      "name": "Extract Binary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "luat-danh-thi-images",
+        "fileName": "={{ $json._s3Key }}",
+        "binaryPropertyName": "data",
+        "additionalFields": {}
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Upload R2",
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "s3": {
+          "id": "REPLACE_S3_CREDENTIAL_ID",
+          "name": "S3 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sau S3 upload, khôi phục metadata từ Extract Binary\nconst meta = ($('Extract Binary').item || {}).json || {};\nconst uploadOk = ($input.first() || {}).json;\n// Output 0 = success, output 1 = error → nếu vào đây qua output 0 thì OK\nreturn [{\n  json: {\n    'ID':        meta['ID']        || '',\n    'Category':  meta['Category']  || '',\n    'Scene':     meta['Scene']     || '',\n    'Prompt':    meta['Prompt']    || '',\n    'URL':       meta['URL']       || '',\n    'UsedCount': 0,\n    'LastUsed':  '',\n    'Status':    'OK',\n    'CreatedAt': meta['CreatedAt'] || ''\n  }\n}];"
+      },
+      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "name": "Restore Meta OK",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// R2 upload thất bại — vẫn ghi sheet với status FLUX_OK_NO_R2\nconst meta = ($('Extract Binary').item || {}).json || {};\nreturn [{\n  json: {\n    'ID':        meta['ID']        || '',\n    'Category':  meta['Category']  || '',\n    'Scene':     meta['Scene']     || '',\n    'Prompt':    meta['Prompt']    || '',\n    'URL':       meta['URL']       || '',\n    'UsedCount': 0,\n    'LastUsed':  '',\n    'Status':    'FLUX_OK_NO_R2',\n    'CreatedAt': meta['CreatedAt'] || ''\n  }\n}];"
+      },
+      "id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+      "name": "Restore Meta Err",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $vars.IMAGE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "IMAGE_LIBRARY",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "e2e21a74-a2e6-41d3-ba03-29ae0db49d09",
+      "name": "Ghi Sheet IMAGE_LIBRARY",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        2208,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hzCAlw3jPPa5JYSO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "unit": "seconds",
+        "amount": 8
+      },
+      "id": "b260f271-5d97-41c7-ba18-b536f1856d79",
+      "name": "Wait 2s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2432,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Nhan Lenh": {
+      "main": [
+        [
+          {
+            "node": "Parse Lenh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Lenh": {
+      "main": [
+        [
+          {
+            "node": "Telegram Xac Nhan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Xac Nhan": {
+      "main": [
+        [
+          {
+            "node": "Tao Danh Sach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tao Danh Sach": {
+      "main": [
+        [
+          {
+            "node": "Split Tung Anh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Tung Anh": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Tao Prompt Local",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tao Prompt Local": {
+      "main": [
+        [
+          {
+            "node": "CF FLUX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CF FLUX": {
+      "main": [
+        [
+          {
+            "node": "Extract Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Binary": {
+      "main": [
+        [
+          {
+            "node": "Upload R2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload R2": {
+      "main": [
+        [
+          {
+            "node": "Restore Meta OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Restore Meta Err",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Meta OK": {
+      "main": [
+        [
+          {
+            "node": "Ghi Sheet IMAGE_LIBRARY",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Meta Err": {
+      "main": [
+        [
+          {
+            "node": "Ghi Sheet IMAGE_LIBRARY",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi Sheet IMAGE_LIBRARY": {
+      "main": [
+        [
+          {
+            "node": "Wait 2s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2s": {
+      "main": [
+        [
+          {
+            "node": "Split Tung Anh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF La Lenh Taoanh": {
+      "main": [
+        [
+          {
+            "node": "Telegram Xac Nhan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "id": "IMAGE-FACTORY-V2-4ab1b656",
+  "tags": [
+    {
+      "name": "image-factory"
+    }
+  ]
+}

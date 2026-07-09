@@ -1,0 +1,11 @@
+# n8n local data (không push lên GitHub)
+.n8n/
+n8n_data/
+
+# Secrets
+.env
+*.env.local
+
+# OS
+.DS_Store
+Thumbs.db
